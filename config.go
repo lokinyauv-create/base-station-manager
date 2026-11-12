@@ -45,6 +45,9 @@ type Configuration struct {
 	KnownBaseStations  map[string]*BaseStationConfiguration `json:"known_base_stations"`
 	Groups             map[string]*Group                    `json:"groups"`
 	VersionBranch      string                               `json:"branch"`
+	// Which VR runtime the station power follows: "auto" (SteamVR or Monado),
+	// "steamvr" or "monado". Empty means "auto".
+	VRRuntime string `json:"vr_runtime"`
 }
 
 type AppConfig struct {
@@ -126,6 +129,10 @@ func (c *Configuration) Load() {
 
 	if c.VersionBranch == "" {
 		c.VersionBranch = "main"
+	}
+
+	if c.VRRuntime != VRRuntimeSteamVR && c.VRRuntime != VRRuntimeMonado {
+		c.VRRuntime = VRRuntimeAuto
 	}
 
 	c.Save()

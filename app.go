@@ -86,7 +86,7 @@ func (a *App) startup(ctx context.Context) {
 		for {
 			<-WAKE_UP_CHANNEL
 
-			running, _ := isProcRunning("vrserver.exe")
+			running, _ := isVRRunning()
 
 			// This fires on a second launch attempt (SingleInstanceLock),
 			// so always surface the window - relaunching the app is the
@@ -112,7 +112,7 @@ func (a *App) startup(ctx context.Context) {
 	go a.preloadBaseStations()
 
 	if config.IsSteamVRManaged && runtime.GOOS == "windows" {
-		if running, _ := isProcRunning("vrserver.exe"); running {
+		if running, _ := isVRRunning(); running {
 			// A session is already live, so keep the links and just get out of
 			// the way - HideToTray would hand the stations back mid-session.
 			a.windowHidden.Store(true)
@@ -338,7 +338,7 @@ func (a *App) UpdateGroupManagedFlags(id string, managed_flags int) string {
 
 func (a *App) preloadBaseStations() {
 
-	steamVrRunning, _ := isProcRunning("vrserver.exe")
+	steamVrRunning, _ := isVRRunning()
 	for name, baseStation := range config.KnownBaseStations {
 		// Don't start a second attempt on a station that is already connected
 		// or already being connected to. A power command arriving while the
@@ -545,7 +545,7 @@ func ScanCallback(app *App, a *bluetooth.Adapter, sr bluetooth.ScanResult) {
 
 		if config.IsSteamVRManaged && runtime.GOOS == "windows" {
 
-			running, err := isProcRunning("vrserver.exe")
+			running, err := isVRRunning()
 
 			if err != nil {
 				//whoops
@@ -665,7 +665,7 @@ func (a *App) Shutdown() {
 	// auto launch is refused with ApplicationAlreadyRunning while we're still
 	// alive, so nothing wakes the stations. Stay up instead - the new session's
 	// steamvr.status event wakes them through ChangeBaseStationPowerStatus.
-	if running, _ := isProcRunning("vrserver.exe"); running {
+	if running, _ := isVRRunning(); running {
 		log.Println("SteamVR is running again, cancelling exit")
 		return
 	}
@@ -683,7 +683,7 @@ func (a *App) IsSteamVRConnected() bool {
 		return false
 	}
 
-	running, err := isProcRunning("vrserver.exe")
+	running, err := isVRRunning()
 
 	if err != nil {
 		log.Println("Failed to obtain process.")

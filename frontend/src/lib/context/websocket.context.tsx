@@ -33,7 +33,8 @@ const DEFAULT_CONTEXT_VALUE: WebsocketContextType = {
         is_steamvr_managed: false,
         known_base_stations: {},
         tray_notified: false,
-        branch: "main"
+        branch: "main",
+        vr_runtime: "auto"
     },
     websocket: {
         ready: false

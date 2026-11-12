@@ -65,6 +65,7 @@ export namespace main {
 	    known_base_stations: Record<string, BaseStationConfiguration>;
 	    groups: Record<string, Group>;
 	    branch: string;
+	    vr_runtime: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Configuration(source);
@@ -79,6 +80,7 @@ export namespace main {
 	        this.known_base_stations = this.convertValues(source["known_base_stations"], BaseStationConfiguration, true);
 	        this.groups = this.convertValues(source["groups"], Group, true);
 	        this.branch = source["branch"];
+	        this.vr_runtime = source["vr_runtime"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

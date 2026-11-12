@@ -34,7 +34,7 @@ func StartHttp() {
 	defer STEAMVR_AVAILABLE.Close()
 	defer WEBSOCKET_BROADCAST.Close()
 
-	if v, err := isProcRunning("vrserver.exe"); err == nil {
+	if v, err := isVRRunning(); err == nil {
 		PREVIOUS_STEAMVR_VALUE = v
 	}
 	log.Fatal(http.ListenAndServe(":15065", nil))
@@ -69,7 +69,7 @@ func waitForSteamVR() {
 				}
 				STEAMVR_WATCHING = true
 
-				isSteamVRLaunched, err := isProcRunning("vrserver.exe")
+				isSteamVRLaunched, err := isVRRunning()
 
 				if err != nil {
 					STEAMVR_WATCHING = false

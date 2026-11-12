@@ -23,6 +23,7 @@ export function SoftwareSettings() {
     const { t, i18n } = useTranslation();
     const [updateText, setUpdateText] = useState(t("Check")); // I think there is better way to do it, but it works anyways
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [runtimeDropdownOpen, setRuntimeDropdownOpen] = useState(false);
     const { setItems, setCallbackOnLast } = useContainerTitlebar();
 
 
@@ -93,6 +94,12 @@ export function SoftwareSettings() {
         ua: "Українська"
     } as any;
 
+    const runtimeNames = {
+        auto: t("Auto"),
+        steamvr: "SteamVR",
+        monado: "Monado"
+    } as any;
+
     const languages = Object.keys(i18n.store.data);
 
     useEffect(() => {
@@ -124,6 +131,13 @@ export function SoftwareSettings() {
                     <Checkbox disabled={!steamVRAvailable || !config?.is_steamvr_installed} value={config?.is_steamvr_managed} SetValue={togglePowerManagement} />
                 </div>
             </div>
+
+            <DropdownOption title={t("VR runtime")} description={t("Which VR runtime the stations follow")} setValue={async ({ value }) => {
+                await UpdateConfigValue("vr_runtime", value);
+                setRuntimeDropdownOpen(false);
+            }} value={{ title: runtimeNames[config?.vr_runtime ?? "auto"], value: config?.vr_runtime ?? "auto" }} items={Object.keys(runtimeNames).map(c => {
+                return { title: runtimeNames[c], value: c }
+            })} open={runtimeDropdownOpen} setOpen={setRuntimeDropdownOpen} lockedValues={[]} />
 
             <div className='flex flex-row justify-between items-center w-full bg-[#1F1F1F] p-[16px] rounded-[6px]'>
                 <div>

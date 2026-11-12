@@ -26,6 +26,7 @@ export interface Configuration {
   }
   tray_notified: boolean,
   branch: "main" | "beta"
+  vr_runtime: "auto" | "steamvr" | "monado"
 }
 
 
