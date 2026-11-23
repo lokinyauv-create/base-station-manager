@@ -128,6 +128,14 @@ export const SetAutoZone = async (id: string): Promise<status> => {
     return native.SetAutoZone(id);
 }
 
+export const GetZoneEnabled = async (): Promise<boolean> => {
+    return native.GetZoneEnabled();
+}
+
+export const SetZoneEnabled = async (enabled: boolean): Promise<status> => {
+    return native.SetZoneEnabled(enabled);
+}
+
 export const LaunchRoomSetup = async (): Promise<status> => {
     return native.LaunchRoomSetup();
 }

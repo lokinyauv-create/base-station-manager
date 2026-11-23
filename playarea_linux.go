@@ -355,6 +355,43 @@ func newZoneId() string {
 	return hex.EncodeToString(b)
 }
 
+// ---------- zone appearance (delay + fade-in) ----------------------------------------------------
+
+const (
+	// After SteamVR answers, the base stations and the headset still need a while to agree on
+	// the room. Applying the zone right away put it in the wrong place sometimes, so the zone
+	// only appears after this settle time, and then fades in.
+	zoneSettleDelay  = 20 * time.Second
+	zoneFadeIn       = 3500 * time.Millisecond
+	zoneFadeOut      = 1200 * time.Millisecond
+	defaultZoneAlpha = 165
+)
+
+func zoneAlphaNow() (int, bool) {
+	code, out, _ := runHelper(12*time.Second, "", "alpha")
+	if code != 0 {
+		return 0, false
+	}
+	v, err := strconv.Atoi(strings.TrimSpace(out))
+	return v, err == nil
+}
+
+// zoneAlphaTarget is the opacity the zone should end up with: the user's own SteamVR value,
+// remembered in the config while the walls are visible.
+func zoneAlphaTarget() int {
+	if cur, ok := zoneAlphaNow(); ok && cur >= 20 && cur != config.ZoneAlpha {
+		config.UpdateValue("zone_alpha", cur)
+	}
+	if config.ZoneAlpha >= 20 {
+		return config.ZoneAlpha
+	}
+	return defaultZoneAlpha
+}
+
+func zoneFade(from, to int, d time.Duration) {
+	runHelper(d+12*time.Second, "", "fade", strconv.Itoa(from), strconv.Itoa(to), strconv.Itoa(int(d/time.Millisecond)))
+}
+
 // ---------- watcher ------------------------------------------------------------------------------
 
 // startZoneWatcher applies the auto zone once per SteamVR session, as soon as
@@ -424,12 +461,37 @@ func sessionApply(pid string) {
 		return
 	}
 
+	if config.ZoneDisabled {
+		zoneLogf("зона вимкнена перемикачем — не чіпаю")
+		return
+	}
+
+	// Let the headset and the stations settle first (see zoneSettleDelay), and
+	// keep the walls invisible until the zone is in place.
+	target := zoneAlphaTarget()
+	zoneLogf("зона з'явиться через %d с — походіть, поки шолом звикає", int(zoneSettleDelay/time.Second))
+	hidden := false
+	restore := func() {
+		if hidden && !config.ZoneDisabled {
+			runHelper(12*time.Second, "", "alpha", strconv.Itoa(target))
+		}
+		hidden = false
+	}
+	defer restore()
+	runHelper(12*time.Second, "", "alpha", "0")
+	hidden = true
+	for waited := time.Duration(0); waited < zoneSettleDelay; waited += time.Second {
+		if vrserverPid() != pid || config.ZoneDisabled {
+			return
+		}
+		time.Sleep(time.Second)
+	}
+
 	// Right after startup SteamVR keeps rejecting the import ("wrong
 	// universe?") until the base stations have settled which universe this
 	// is - about 25 s in a real session, which used up five of the six
 	// attempts this loop used to allow. Keep trying for up to 2 minutes and
 	// log a failure at most every 30 s so the Room page log stays readable.
-	time.Sleep(6 * time.Second)
 	deadline = time.Now().Add(2 * time.Minute)
 	var lastLogged time.Time
 	for attempt := 1; ; attempt++ {
@@ -439,6 +501,12 @@ func sessionApply(pid string) {
 		msg, err := applyZoneById(id)
 		if err == nil {
 			zoneLogf("%s (спроба %d)", msg, attempt)
+			if !config.ZoneDisabled {
+				time.Sleep(700 * time.Millisecond)
+				zoneFade(0, target, zoneFadeIn)
+				hidden = false
+				zoneLogf("зона проявилась")
+			}
 			return
 		}
 		if time.Since(lastLogged) >= 30*time.Second {
@@ -599,6 +667,37 @@ func (a *App) SetAutoZone(id string) string {
 	if err := saveZones(store); err != nil {
 		return "error: " + err.Error()
 	}
+	return "ok"
+}
+
+// GetZoneEnabled / SetZoneEnabled: the master switch of the zone. Switching it live fades the
+// walls out or in; while it is off BSM does not apply the zone at session start.
+func (a *App) GetZoneEnabled() bool {
+	return !config.ZoneDisabled
+}
+
+func (a *App) SetZoneEnabled(enabled bool) string {
+	config.UpdateValue("zone_disabled", !enabled)
+	if !steamVRRunning() {
+		return "ok"
+	}
+	go func() {
+		if enabled {
+			target := zoneAlphaTarget()
+			cur, _ := zoneAlphaNow()
+			if cur < target {
+				zoneFade(cur, target, zoneFadeIn)
+			}
+			zoneLogf("зону ввімкнено")
+		} else {
+			zoneAlphaTarget() // remember the user's opacity before hiding
+			cur, _ := zoneAlphaNow()
+			if cur > 0 {
+				zoneFade(cur, 0, zoneFadeOut)
+			}
+			zoneLogf("зону вимкнено")
+		}
+	}()
 	return "ok"
 }
 

@@ -66,6 +66,8 @@ export namespace main {
 	    groups: Record<string, Group>;
 	    branch: string;
 	    vr_runtime: string;
+	    zone_disabled: boolean;
+	    zone_alpha: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Configuration(source);
@@ -81,6 +83,8 @@ export namespace main {
 	        this.groups = this.convertValues(source["groups"], Group, true);
 	        this.branch = source["branch"];
 	        this.vr_runtime = source["vr_runtime"];
+	        this.zone_disabled = source["zone_disabled"];
+	        this.zone_alpha = source["zone_alpha"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

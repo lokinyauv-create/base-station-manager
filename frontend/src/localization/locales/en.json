@@ -73,5 +73,7 @@
     "Rename": "Rename",
     "Delete": "Delete",
     "Click again to delete": "Click again to delete",
+    "Show the zone": "Show the zone",
+    "Off: BSM never applies or shows the zone. On: it fades in a few seconds after the headset settles": "Off: BSM never applies or shows the zone. On: it fades in a few seconds after the headset settles",
     "Waiting for SteamVR...": "Waiting for SteamVR..."
 }

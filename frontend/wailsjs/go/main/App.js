@@ -58,6 +58,10 @@ export function GetVersion() {
   return window['go']['main']['App']['GetVersion']();
 }
 
+export function GetZoneEnabled() {
+  return window['go']['main']['App']['GetZoneEnabled']();
+}
+
 export function GetZoneLog() {
   return window['go']['main']['App']['GetZoneLog']();
 }
@@ -116,6 +120,10 @@ export function RenameZone(arg1, arg2) {
 
 export function SetAutoZone(arg1) {
   return window['go']['main']['App']['SetAutoZone'](arg1);
+}
+
+export function SetZoneEnabled(arg1) {
+  return window['go']['main']['App']['SetZoneEnabled'](arg1);
 }
 
 export function ShowFromTray() {

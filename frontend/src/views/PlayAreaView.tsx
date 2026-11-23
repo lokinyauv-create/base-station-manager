@@ -6,7 +6,7 @@ import { Checkbox } from '../components/Checkbox';
 import { smoothResize } from '../utils/windows';
 import { useContainerTitlebar } from '@src/lib/stores/titlebar.store.ts';
 import {
-    ApplyZone, CaptureZone, DeleteZone, GetRoomStatus, GetZoneLog, LaunchRoomSetup, ListZones,
+    ApplyZone, CaptureZone, DeleteZone, GetRoomStatus, GetZoneEnabled, SetZoneEnabled, GetZoneLog, LaunchRoomSetup, ListZones,
     RenameZone, SetAutoZone, type PlayAreaZone, type RoomStatus
 } from '@src/lib/native/index.ts';
 
@@ -27,6 +27,7 @@ export function PlayAreaView() {
     const [editing, setEditing] = useState<{ id: string, name: string } | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [zoneOn, setZoneOn] = useState(true);
     const [message, setMessage] = useState<{ text: string, error: boolean } | null>(null);
     const logRef = useRef<HTMLDivElement>(null);
 
@@ -35,6 +36,7 @@ export function PlayAreaView() {
         setStatus(s);
         setZones(z.sort((a, b) => a.created_at.localeCompare(b.created_at)));
         setLog(l);
+        setZoneOn(await GetZoneEnabled());
     };
 
     useEffect(() => {
@@ -87,6 +89,14 @@ export function PlayAreaView() {
                     onClick={() => run(LaunchRoomSetup, t("Room Setup started"))}>
                     <ScanLine size={14} /> {t("Launch")}
                 </button>
+            </div>
+
+            <div className='flex flex-row justify-between items-center w-full bg-[#1F1F1F] p-[14px] rounded-[6px] gap-[12px]'>
+                <div className='flex flex-col'>
+                    <span className='text-[14px] poppins-regular'>{t("Show the zone")}</span>
+                    <span className='text-[12px] opacity-80 poppins-regular'>{t("Off: BSM never applies or shows the zone. On: it fades in a few seconds after the headset settles")}</span>
+                </div>
+                <Checkbox disabled={busy} value={zoneOn} SetValue={(v: boolean) => { setZoneOn(v); run(() => SetZoneEnabled(v)) }} />
             </div>
 
             <div className='flex flex-row justify-between items-center w-full bg-[#1F1F1F] p-[14px] rounded-[6px] gap-[12px]'>

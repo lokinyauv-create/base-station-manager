@@ -48,6 +48,12 @@ type Configuration struct {
 	// Which VR runtime the station power follows: "auto" (SteamVR or Monado),
 	// "steamvr" or "monado". Empty means "auto".
 	VRRuntime string `json:"vr_runtime"`
+	// Master switch of the play-area zone: true = BSM never applies or shows it.
+	// (Inverted so that configs written before this setting keep the zone on.)
+	ZoneDisabled bool `json:"zone_disabled"`
+	// Opacity (0-255) of the zone walls as the user set it in SteamVR; remembered
+	// so the zone can fade back to it after being hidden. 0 = not known yet.
+	ZoneAlpha int `json:"zone_alpha"`
 }
 
 type AppConfig struct {

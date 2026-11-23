@@ -6,11 +6,17 @@
 //   vrchap-io import <file|->    -> imports JSON (file or stdin) into the working copy and commits it as live
 //                                   add --bounds-only to import only the collision bounds
 //
+//   vrchap-io alpha [N]          -> prints (or sets) the opacity 0..255 of the zone walls (collisionBounds)
+//   vrchap-io fade FROM TO MS    -> smoothly changes that opacity, so the zone "materialises"
+//
 // SteamVR must already be running: this helper refuses to start it (exit code 3).
 // Env VRZONES_APPTYPE = background | overlay | utility (default: overlay).
 #include <openvr.h>
 #include <dirent.h>
 
+#include <chrono>
+#include <thread>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -91,6 +97,38 @@ int main(int argc, char **argv) {
                 case 204: name = "Error_CollisionBoundsInvalid"; break;
             }
             printf("%d %s\n", s, name);
+        }
+    } else if (cmd == "alpha" || cmd == "fade") {
+        IVRSettings *st = VRSettings();
+        auto setA = [&](int v) {
+            EVRSettingsError se;
+            st->SetInt32(k_pch_CollisionBounds_Section, k_pch_CollisionBounds_ColorGammaA_Int32,
+                         v < 0 ? 0 : (v > 255 ? 255 : v), &se);
+            return se == VRSettingsError_None;
+        };
+        if (!st) { fprintf(stderr, "IVRSettings is not available\n"); rc = 4; }
+        else if (cmd == "alpha" && argc < 3) {
+            EVRSettingsError se;
+            int v = st->GetInt32(k_pch_CollisionBounds_Section, k_pch_CollisionBounds_ColorGammaA_Int32, &se);
+            printf("%d\n", v);
+        } else if (cmd == "alpha") {
+            if (!setA(atoi(argv[2]))) { fprintf(stderr, "cannot set alpha\n"); rc = 4; }
+            else printf("ok\n");
+        } else if (argc < 5) {
+            fprintf(stderr, "fade needs FROM TO MS\n"); rc = 2;
+        } else {
+            int from = atoi(argv[2]), to = atoi(argv[3]);
+            int ms = atoi(argv[4]); if (ms < 1) ms = 1;
+            auto t0 = std::chrono::steady_clock::now();
+            for (;;) {
+                double t = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count() / ms;
+                if (t >= 1.0) break;
+                double e = t * t * (3.0 - 2.0 * t);   // smoothstep
+                setA((int)std::lround(from + (to - from) * e));
+                std::this_thread::sleep_for(std::chrono::milliseconds(30));
+            }
+            if (!setA(to)) { fprintf(stderr, "cannot set alpha\n"); rc = 4; }
+            else printf("ok\n");
         }
     } else if (cmd == "export") {
         uint32_t len = 0;

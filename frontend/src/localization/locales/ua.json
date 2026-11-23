@@ -73,5 +73,7 @@
     "Rename": "Перейменувати",
     "Delete": "Видалити",
     "Click again to delete": "Натисніть ще раз, щоб видалити",
+    "Show the zone": "Показувати зону",
+    "Off: BSM never applies or shows the zone. On: it fades in a few seconds after the headset settles": "Вимк.: зона не застосовується і не видна. Увімк.: з'являється плавно через кілька секунд, коли шолом звикне",
     "Waiting for SteamVR...": "Чекаю на SteamVR..."
 }

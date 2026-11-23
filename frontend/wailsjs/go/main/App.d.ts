@@ -30,6 +30,8 @@ export function GetRoomStatus():Promise<main.RoomStatus>;
 
 export function GetVersion():Promise<string>;
 
+export function GetZoneEnabled():Promise<boolean>;
+
 export function GetZoneLog():Promise<Array<string>>;
 
 export function HideToTray():Promise<void>;
@@ -59,6 +61,8 @@ export function RenameGroup(arg1:string,arg2:string):Promise<string>;
 export function RenameZone(arg1:string,arg2:string):Promise<string>;
 
 export function SetAutoZone(arg1:string):Promise<string>;
+
+export function SetZoneEnabled(arg1:boolean):Promise<string>;
 
 export function ShowFromTray():Promise<void>;
 

@@ -34,4 +34,6 @@ func (a *App) ApplyZone(id string) string               { return playAreaUnsuppo
 func (a *App) RenameZone(id string, name string) string { return playAreaUnsupported }
 func (a *App) DeleteZone(id string) string              { return playAreaUnsupported }
 func (a *App) SetAutoZone(id string) string             { return playAreaUnsupported }
+func (a *App) GetZoneEnabled() bool                     { return false }
+func (a *App) SetZoneEnabled(enabled bool) string       { return playAreaUnsupported }
 func (a *App) LaunchRoomSetup() string                  { return playAreaUnsupported }
