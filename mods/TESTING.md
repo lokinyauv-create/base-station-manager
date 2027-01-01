@@ -17,7 +17,7 @@ Windows tests, the source is the commit messages themselves. Legend:
 | Bluetooth | BlueZ 5.87, USB adapter IMC Networks 13d3:3617 |
 | GPU / driver | AMD Radeon RX 7700 XT / 7800 XT (Navi 32), Mesa 26.2.2 (freeworld RADV) |
 | VR | Valve Index HMD (28de:2300) + Valve VR Radio (28de:2102), SteamVR build 25330290 (lighthouse driver 2.17.10) |
-| Base stations | 3× Valve LHB 2.0: LHB-83D4ADEA (radio 2.9.2004771 from the start), LHB-624077D2 and LHB-C27FF789 (radio 2.2.9259382 / MCU 1.2 → flashed to 2.9.2004771 / 1.8 on 2026-09-26) |
+| Base stations | 3× Valve LHB 2.0: LHB-AAAAAAAA (radio 2.9.2004771 from the start), LHB-BBBBBBBB and LHB-CCCCCCCC (radio 2.2.9259382 / MCU 1.2 → flashed to 2.9.2004771 / 1.8 on 2026-09-26) |
 | Toolchain | Go 1.26.8, Wails CLI 2.16.0 (module v2.10.2), Node 22.23.1, Python 3.14.7 + dbus_next 0.2.3 |
 
 The August commits were also tested on a Windows PC against the same stations,
@@ -50,14 +50,14 @@ messages don't record the Windows version, so it isn't given here.
   22:01).
 
 ### power-state — live (Linux, 2026-09-26)
-- **Bug reproduced (18:54):** LHB-624077D2 acked two wake writes and stayed dark;
-  LHB-C27FF789 failed with `In Progress`, and the reconnect dropped the wake. The UI showed
-  all three green. SteamVR tracked only LHB-83D4ADEA.
+- **Bug reproduced (18:54):** LHB-BBBBBBBB acked two wake writes and stayed dark;
+  LHB-CCCCCCCC failed with `In Progress`, and the reconnect dropped the wake. The UI showed
+  all three green. SteamVR tracked only LHB-AAAAAAAA.
 - **Root cause confirmed (19:04):** the same `0x01` re-sent by hand (`busctl … WriteValue`)
-  woke LHB-624077D2 within seconds (`vrserver.txt`: "finished adding tracked device …
-  LHB-624077D2"); LHB-C27FF789 the same at 19:05.
+  woke LHB-BBBBBBBB within seconds (`vrserver.txt`: "finished adding tracked device …
+  LHB-BBBBBBBB"); LHB-CCCCCCCC the same at 19:05.
 - **New build (19:08–19:09):** write-only stations got re-sends at +2/+5/+10/+15 s. A
-  `Not connected` failure on LHB-83D4ADEA led to 3 retries, then a reconnect, then
+  `Not connected` failure on LHB-AAAAAAAA led to 3 retries, then a reconnect, then
   **re-applied pending state**, then `confirmed (state 1)`.
 - **After the firmware update (22:01):** all 3 stations report feedback. Wake was confirmed
   on each (`Power state 1 confirmed … (state 9)`) within 2–3 s, and all three were tracked.
@@ -78,7 +78,7 @@ messages don't record the Windows version, so it isn't given here.
 - **2026-09-26 22:05:** SteamVR stopped → sleep sent → confirmed on all 3 → `Disconnecting
   … before exit` ×3 → process gone. The pending-command wait was short because feedback
   came in 2 s.
-- 19:16: an earlier build showed the reason for the wait: LHB-C27FF789 got a single sleep
+- 19:16: an earlier build showed the reason for the wait: LHB-CCCCCCCC got a single sleep
   write before the app disconnected.
 
 ### linux-steamvr — live (Linux)
@@ -128,7 +128,7 @@ The Ukrainian UI is in daily use (all screenshots in this work are the Ukrainian
 - The buttonless path failed as described (write timed out, the station came back
   unchanged, no damage).
 - **Manual `LHB-DFU` mode:**
-  - LHB-624077D2 flashed at 20:25, LHB-C27FF789 at 20:34 (297 956 B each, every 4 KiB object
+  - LHB-BBBBBBBB flashed at 20:25, LHB-CCCCCCCC at 20:34 (297 956 B each, every 4 KiB object
     CRC-checked);
   - both rebooted on their own and read `R: 2.9.2004771 | M: 1.8.2004742`;
   - the power characteristic changed from `write` to `read write notify`;

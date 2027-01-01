@@ -37,7 +37,7 @@ func StartHttp() {
 	if v, err := isVRRunning(); err == nil {
 		PREVIOUS_STEAMVR_VALUE = v
 	}
-	log.Fatal(http.ListenAndServe(":15065", nil))
+	log.Fatal(http.ListenAndServe("127.0.0.1:15065", nil))
 
 }
 
@@ -54,7 +54,7 @@ func waitForSteamVR() {
 
 			log.Println("Started waiting for steamvr")
 
-			var missingSince time.Time
+			var grace stopGrace
 
 			for {
 
@@ -83,14 +83,9 @@ func waitForSteamVR() {
 
 				// Only report a stop once it has lasted - see steamVRStopGrace.
 				if isSteamVRLaunched {
-					missingSince = time.Time{}
+					grace.reset()
 				} else if PREVIOUS_STEAMVR_VALUE {
-					if missingSince.IsZero() {
-						missingSince = time.Now()
-					}
-					if time.Since(missingSince) < steamVRStopGrace {
-						isSteamVRLaunched = true
-					}
+					isSteamVRLaunched = grace.stillUp(time.Now(), isVRRestarting())
 				}
 
 				if PREVIOUS_STEAMVR_VALUE != isSteamVRLaunched {
@@ -118,7 +113,7 @@ func handleLighthouseSocket(w http.ResponseWriter, r *http.Request) {
 		WriteBufferSize: 1024,
 	}
 
-	upgrader.CheckOrigin = func(r *http.Request) bool { return true }
+	upgrader.CheckOrigin = func(r *http.Request) bool { return isLocalOrigin(r.Header.Get("Origin")) }
 
 	ws, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {

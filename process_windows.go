@@ -40,3 +40,6 @@ func isProcRunning(name string) (bool, error) { // I don't know if there is any 
 
 	return true, nil
 }
+
+// isVRRestarting: the restart scripts exist on Linux only.
+func isVRRestarting() bool { return false }
